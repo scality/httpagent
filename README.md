@@ -23,6 +23,16 @@ options:
 - `scheduling: 'fifo'`: requests rotate over the pooled sockets. With Node's
   default LIFO, behind a load balancer, sockets to the slowest server are freed
   last and reused first, so traffic piles up on that server.
+- `socketLifetime: 300000`: sockets are renewed after a random lifetime
+  between 50% and 150% of this value (2.5 to 7.5 minutes), so that a server
+  restarted or added behind the load balancer gets connections again. With
+  FIFO, pooled sockets are all in use and do not expire on idle. Set it to `0`
+  to keep sockets until they idle out.
+
+    The lifetime is checked when a request is done and its socket would go back
+    to the free pool. While requests are queued because `maxSockets` is reached,
+    Node hands a freed socket directly to the next request, so renewal waits
+    until the queue drains.
 
 The `maxSockets` profile (`keepAlive`, and `maxSockets` / `maxFreeSockets` set
 to 50 or `MAX_SOCKETS`) is applied unless `{ maxSockets: false }` is passed as
