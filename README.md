@@ -15,6 +15,25 @@ What HttpAgent is not:
 
 - An all-in-one library for networking-related code.
 
+## Defaults
+
+The agents apply these defaults, which callers can override through the agent
+options:
+
+- `scheduling: 'fifo'`: requests rotate over the pooled sockets. With Node's
+  default LIFO, behind a load balancer, sockets to the slowest server are freed
+  last and reused first, so traffic piles up on that server.
+
+The `maxSockets` profile (`keepAlive`, and `maxSockets` / `maxFreeSockets` set
+to 50 or `MAX_SOCKETS`) is applied unless `{ maxSockets: false }` is passed as
+second argument; the defaults above apply either way.
+
+## Tests
+
+```bash
+yarn test
+```
+
 ## Formatting
 
 Prettier formatting of the whole repository is checked in CI. Run it before
